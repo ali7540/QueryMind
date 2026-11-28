@@ -62,7 +62,7 @@ Start with the `start-task` skill, finish with the `finish-task` skill.
 - [ ] Test: `SELECT pg_sleep(10)` as `analyst_ro` is cancelled by statement_timeout.
 - [ ] Test: `SELECT COUNT(*) FROM olist.orders` as `analyst_ro` works.
 
-### [ ] T06 · Auth backend 👤
+### [x] T06 · Auth backend 👤
 **Depends on:** T03 · **Read:** API (Auth), ADR-0005, `.agents/rules/security.md`
 - Register, login, refresh (rotation + reuse detection), logout, me, Google ID-token login.
 - `current_user` dependency; `require_admin`; rate limits on login/register.
@@ -72,7 +72,7 @@ Start with the `start-task` skill, finish with the `finish-task` skill.
 - [ ] Google verify is behind an interface; tested with a fake verifier (no network).
 - [ ] Passwords stored as argon2 hashes; refresh tokens stored hashed (test checks DB contents).
 
-### [ ] T07 · Frontend shell + auth UI
+### [x] T07 · Frontend shell + auth UI
 **Depends on:** T06 · **Read:** ARCHITECTURE §4, `.agents/rules/frontend.md`, API (Auth)
 - `/api` rewrite, `lib/api.ts`, `lib/auth.tsx` (in-memory token, silent refresh), `lib/types.ts` (Auth types).
 - `/login`, `/register` (email + "Sign in with Google" via Google Identity Services), protected `(app)` layout with sidebar and user menu/logout, placeholder `/chat`.

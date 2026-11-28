@@ -4,9 +4,9 @@ The agent updates this file at the end of every task (see `finish-task` skill).
 Newest log entries at the top.
 
 ## Current state
-- Phase: Week 1 — Foundation
+- Phase: Week 2 — The core pipeline
 - In progress: —
-- Next task: **T06 · Auth backend** 👤
+- Next task: **T08 · LLM providers + router** 👤
 
 ## Environment facts (fill in as they become known)
 - Gemini models in use: generation `___`, fallback `___`, embeddings `___` (dim 768)
@@ -24,6 +24,7 @@ Newest log entries at the top.
 - (none yet)
 
 ## Dependencies added (and why)
+- `argon2-cffi`, `pyjwt`, `google-auth[requests]`, `slowapi` (T06: Argon2 password hashing, JWT access tokens, Google ID-token verification, rate limiting)
 - `alembic`, `asyncpg`, `pgvector`, `pydantic-settings`, `sqlalchemy[asyncio]`, `structlog` (T02–T03: settings, JSON logging, async SQLAlchemy models, pgvector column, Alembic migrations)
 - `fastapi`, `uvicorn[standard]` (backend web framework + ASGI server, T01)
 - `ruff`, `mypy`, `pytest`, `pytest-asyncio`, `httpx` (backend lint, typecheck, test dev dependencies, T01)
@@ -34,6 +35,10 @@ Newest log entries at the top.
 |------|--------|-------|--------|----------|---------|--------|---------------|
 
 ## Log
+### 2026-11-28 — T06 · Auth backend & T07 · Frontend shell + auth UI
+- Implemented `app/core/rate_limit.py` (`slowapi` 429 envelope), `app/auth/` (`passwords.py`, `jwt.py`, `refresh.py`, `google.py`, `schemas.py`, `service.py`, `deps.py`), and `app/api/auth.py` (`/api/auth/{register,login,google,refresh,logout,me}` with `10/minute` rate limits on login/register).
+- Implemented Next.js `/api/*` rewrite (`frontend/next.config.ts`), `src/lib/{env,types,errors,api,auth}.ts(x)` (in-memory token + silent refresh), `GoogleSignInButton.tsx`, `/login`, `/register`, auth-guarded `(app)` layout with sidebar + sign out, and placeholder `/chat`.
+- Verified: `make lint` (`ruff`, `mypy --strict` on 23 files, `eslint`, `tsc --noEmit`), `make test` (`21 passed`, incl. 7 auth tests in `tests/api/test_auth.py` with `FakeGoogleVerifier` and DB hash assertions), and Next.js `/api/health` rewrite + `/login` + `/register` + `/chat` HTTP 200 smoke check.
 ### 2026-11-28 — T04 · Load Olist data & T05 · Roles and read-only safety net
 - Added `backend/scripts/load_olist.py` and `make load-olist`: idempotently loads all 11 Olist CSVs (`1,559,764` rows) via `COPY`, fixes `lenght` → `length`, creates all 13 indexes, upserts `app.datasources` (`olist`), and seeds `app.table_relationships` (11 edges).
 - Added `backend/scripts/create_roles.sql`, `make roles`, `docker-compose.yml` init mount, and `app/db/engines.py` (`app_engine` + `analyst_engine`).

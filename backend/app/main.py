@@ -5,10 +5,12 @@ import structlog
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.auth import router as auth_router
 from app.api.health import router as health_router
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
+from app.core.rate_limit import register_rate_limiter
 
 
 def create_app() -> FastAPI:
@@ -43,7 +45,9 @@ def create_app() -> FastAPI:
         return response
 
     register_error_handlers(application)
+    register_rate_limiter(application)
     application.include_router(health_router, prefix="/api")
+    application.include_router(auth_router, prefix="/api")
 
     @application.get("/")
     async def root() -> dict[str, str]:
