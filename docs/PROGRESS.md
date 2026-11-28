@@ -6,7 +6,7 @@ Newest log entries at the top.
 ## Current state
 - Phase: Week 2 — The core pipeline
 - In progress: —
-- Next task: **T09 · Schema catalog builder** 👤
+- Next task: **T10 · Schema retriever**
 
 ## Environment facts (fill in as they become known)
 - Gemini models in use: generation `gemini-3.5-flash-lite`, fallback `___`, embeddings `gemini-embedding-001` (dim 768)
@@ -24,6 +24,7 @@ Newest log entries at the top.
 - (none yet)
 
 ## Dependencies added (and why)
+- `pyyaml` (+ `types-pyyaml` dev) (T09: parsing `olist_descriptions.yaml`)
 - `google-genai`, `httpx` (moved to main deps) (T08: Gemini structured JSON + embeddings SDK and Ollama async HTTP client)
 - `argon2-cffi`, `pyjwt`, `google-auth[requests]`, `slowapi` (T06: Argon2 password hashing, JWT access tokens, Google ID-token verification, rate limiting)
 - `alembic`, `asyncpg`, `pgvector`, `pydantic-settings`, `sqlalchemy[asyncio]`, `structlog` (T02–T03: settings, JSON logging, async SQLAlchemy models, pgvector column, Alembic migrations)
@@ -36,6 +37,9 @@ Newest log entries at the top.
 |------|--------|-------|--------|----------|---------|--------|---------------|
 
 ## Log
+### 2026-11-28 — T09 · Schema catalog builder
+- Added `app/schema_catalog/olist_descriptions.yaml` (all 11 Olist tables + 70 columns, incl. `review_id` non-uniqueness, `geolocation` duplicates, `customer_unique_id`, and revenue definition), `app/schema_catalog/builder.py`, `scripts/build_catalog.py`, and `make catalog`.
+- Verified: `make lint` (`ruff`, `mypy --strict` on 31 files, `eslint`, `tsc --noEmit`), `make test` (`27 passed`, incl. `tests/schema_catalog/test_builder.py`), and two consecutive `make catalog` runs (`11` table entries with 768-dim Gemini embeddings + `70` column entries, zero duplicates).
 ### 2026-11-28 — T08 · LLM providers + router
 - Implemented `app/llm/base.py` (`LLMProvider`, `ProviderError`, `LLMResult`), `gemini.py` (`google-genai` structured JSON + embeddings), `ollama.py` (`httpx` `/api/chat`), `mock.py` (`MockProvider`), `router.py` (`LLMRouter` retry/fallback chain, `LLM_UNAVAILABLE` 503), and `scripts/llm_smoke.py` (`make llm-smoke`).
 - Verified: `make lint` (`ruff`, `mypy --strict` on 29 files, `eslint`, `tsc --noEmit`), `make test` (`26 passed`, incl. 5 router/mock tests in `tests/llm/test_router.py`), and `make llm-smoke` against real Gemini:

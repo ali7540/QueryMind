@@ -1,0 +1,114 @@
+tables:
+  customers:
+    description: "One row per order-customer pair. Note: customer_id is unique per order; use customer_unique_id to count distinct people / repeat buyers."
+    columns:
+      customer_id: "Order-level customer key (unique per order, joins to orders.customer_id)."
+      customer_unique_id: "Person-level unique customer identifier across multiple orders."
+      customer_zip_code_prefix: "First 5 digits of the customer postal code (joins to geolocation)."
+      customer_city: "Customer city name (lowercase Portuguese)."
+      customer_state: "Two-letter Brazilian state code (e.g. SP, RJ, MG)."
+
+  geolocation:
+    description: "Brazilian zip code prefix coordinates. Gotcha: contains many duplicate rows per zip_code_prefix; aggregate (e.g. AVG(lat), AVG(lng) or DISTINCT) before joining to avoid multiplying rows."
+    columns:
+      geolocation_zip_code_prefix: "First 5 digits of the postal code."
+      geolocation_lat: "Latitude coordinate."
+      geolocation_lng: "Longitude coordinate."
+      geolocation_city: "City name."
+      geolocation_state: "Two-letter Brazilian state code."
+
+  orders:
+    description: "One row per e-commerce order placed. Delivered orders have order_status = 'delivered'."
+    columns:
+      order_id: "Unique order identifier (PK)."
+      customer_id: "Order-level customer key (FK to customers.customer_id)."
+      order_status: "Current lifecycle status of the order (e.g. delivered, shipped, canceled)."
+      order_purchase_timestamp: "Timestamp when the customer placed the order."
+      order_approved_at: "Timestamp when payment was approved."
+      order_delivered_carrier_date: "Timestamp when the order was handed to the carrier."
+      order_delivered_customer_date: "Actual delivery timestamp to the customer."
+      order_estimated_delivery_date: "Promised/estimated delivery date shown at checkout."
+
+  order_items:
+    description: "One row per item line within an order. Revenue is defined as SUM(price) (excluding freight_value) unless the user explicitly asks for total order value or payments."
+    columns:
+      order_id: "Order identifier (FK to orders.order_id)."
+      order_item_id: "Sequential item number within the order (1, 2, ...)."
+      product_id: "Product identifier (FK to products.product_id)."
+      seller_id: "Seller identifier (FK to sellers.seller_id)."
+      shipping_limit_date: "Seller deadline to hand the item to the carrier."
+      price: "Item price in BRL (used for product revenue)."
+      freight_value: "Shipping/freight cost for this item in BRL."
+
+  order_payments:
+    description: "Payment installments/methods per order (an order can have multiple payment rows, e.g. voucher + credit_card)."
+    columns:
+      order_id: "Order identifier (FK to orders.order_id)."
+      payment_sequential: "Sequential payment index within the order."
+      payment_type: "Payment method (e.g. credit_card, boleto, voucher, debit_card)."
+      payment_installments: "Number of installments chosen by the customer."
+      payment_value: "Transaction amount paid in BRL."
+
+  order_reviews:
+    description: "Customer satisfaction reviews per order. Gotcha: review_id is NOT globally unique (the same review_id can appear on multiple orders); primary key is (review_id, order_id)."
+    columns:
+      review_id: "Review identifier (not unique alone; composite PK with order_id)."
+      order_id: "Order identifier (FK to orders.order_id)."
+      review_score: "Customer rating from 1 (worst) to 5 (best)."
+      review_comment_title: "Short title of the review comment (Portuguese, nullable)."
+      review_comment_message: "Body text of the review comment (Portuguese, nullable)."
+      review_creation_date: "Timestamp when the review survey was sent."
+      review_answer_timestamp: "Timestamp when the customer submitted the review."
+
+  products:
+    description: "Product catalog with Portuguese category names and physical dimensions."
+    columns:
+      product_id: "Unique product identifier (PK)."
+      product_category_name: "Product category in Portuguese (join to category_translation for English)."
+      product_name_length: "Character length of the product name."
+      product_description_length: "Character length of the product description."
+      product_photos_qty: "Number of product photos published."
+      product_weight_g: "Product weight in grams."
+      product_length_cm: "Product length in centimeters."
+      product_height_cm: "Product height in centimeters."
+      product_width_cm: "Product width in centimeters."
+
+  sellers:
+    description: "Marketplace sellers fulfilling orders."
+    columns:
+      seller_id: "Unique seller identifier (PK)."
+      seller_zip_code_prefix: "First 5 digits of the seller postal code."
+      seller_city: "Seller city name."
+      seller_state: "Two-letter Brazilian state code."
+
+  category_translation:
+    description: "Lookup mapping Portuguese product_category_name to English product_category_name_english."
+    columns:
+      product_category_name: "Category name in Portuguese (PK)."
+      product_category_name_english: "Category name in English."
+
+  marketing_leads:
+    description: "Marketing Qualified Leads (MQLs) from the Olist marketing funnel."
+    columns:
+      mql_id: "Unique marketing qualified lead identifier (PK)."
+      first_contact_date: "Date the lead first contacted Olist."
+      landing_page_id: "Landing page identifier where the lead signed up."
+      origin: "Acquisition channel/origin (e.g. organic_search, paid_search, social)."
+
+  closed_deals:
+    description: "MQLs that converted into signed seller deals; links marketing_leads to sellers."
+    columns:
+      mql_id: "Marketing qualified lead identifier (PK, FK to marketing_leads.mql_id)."
+      seller_id: "Converted seller identifier (FK to sellers.seller_id)."
+      sdr_id: "Sales Development Representative identifier."
+      sr_id: "Sales Representative identifier."
+      won_date: "Timestamp when the deal was closed/won."
+      business_segment: "Seller business segment (e.g. home_decor, health_beauty)."
+      lead_type: "Lead classification (e.g. online_medium, industry)."
+      lead_behaviour_profile: "Internal behaviour profile tag (e.g. cat, eagle)."
+      has_company: "Whether the lead has a registered company."
+      has_gtin: "Whether the lead's products have GTIN barcodes."
+      average_stock: "Reported average stock range."
+      business_type: "Seller business type (e.g. reseller, manufacturer)."
+      declared_product_catalog_size: "Declared number of SKUs in catalog."
+      declared_monthly_revenue: "Declared monthly revenue in BRL."

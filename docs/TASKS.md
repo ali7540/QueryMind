@@ -95,7 +95,7 @@ Start with the `start-task` skill, finish with the `finish-task` skill.
 - [ ] `make llm-smoke` succeeds against real Gemini (paste output into PROGRESS.md, no key).
 - [ ] No model names hard-coded outside config.
 
-### [ ] T09 · Schema catalog builder 👤
+### [x] T09 · Schema catalog builder 👤
 **Depends on:** T04, T08 · **Read:** LLM_PIPELINE §4, ADR-0003, DB_SCHEMA (catalog_entries)
 - Write `schema_catalog/olist_descriptions.yaml`: a business description for every Olist table and column (incl. gotchas: review_id not unique; geolocation has many rows per zip; revenue definitions).
 - 👤 Human reviews the YAML for correctness.
