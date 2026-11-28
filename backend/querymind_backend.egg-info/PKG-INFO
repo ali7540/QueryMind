@@ -16,6 +16,7 @@ Requires-Dist: pyjwt>=2.10.0
 Requires-Dist: pyyaml>=6.0.2
 Requires-Dist: slowapi>=0.1.9
 Requires-Dist: sqlalchemy[asyncio]>=2.0.36
+Requires-Dist: sqlglot>=26.0.0
 Requires-Dist: structlog>=24.4.0
 Requires-Dist: uvicorn[standard]>=0.32.0
 Provides-Extra: dev

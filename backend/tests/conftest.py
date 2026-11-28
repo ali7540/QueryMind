@@ -12,8 +12,10 @@ from sqlalchemy.ext.asyncio import (
 from sqlalchemy.pool import NullPool
 
 from app.core.config import get_settings
+from app.core.rate_limit import limiter
 from app.db import models  # noqa: F401
 from app.db.base import Base
+from app.db.engines import analyst_engine, app_engine
 from app.db.session import get_db
 from app.main import app
 
@@ -70,6 +72,8 @@ async def test_engine() -> AsyncIterator[AsyncEngine]:
     try:
         yield engine
     finally:
+        await analyst_engine.dispose()
+        await app_engine.dispose()
         await engine.dispose()
         await _drop_test_db()
 
@@ -91,6 +95,7 @@ async def client(test_engine: AsyncEngine) -> AsyncIterator[AsyncClient]:
         async with session_factory() as session:
             yield session
 
+    limiter.reset()
     app.dependency_overrides[get_db] = override_get_db
     transport = ASGITransport(app=app, raise_app_exceptions=False)
     async with AsyncClient(transport=transport, base_url="http://test") as ac:

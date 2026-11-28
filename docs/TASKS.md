@@ -105,7 +105,7 @@ Start with the `start-task` skill, finish with the `finish-task` skill.
 - [ ] Re-running replaces, not duplicates, entries.
 - [ ] Test (MockProvider embeddings): builder output for a 2-table fixture schema matches expected doc_text.
 
-### [ ] T10 · Schema retriever
+### [x] T10 · Schema retriever
 **Depends on:** T09 · **Read:** LLM_PIPELINE §4, ADR-0003
 - Hybrid vector + FTS retrieval, RRF, previous-turn tables, FK expansion (≤ 2 hops, cap 7), prompt-format renderer, FTS-only fallback.
 **Acceptance:**
@@ -114,7 +114,7 @@ Start with the `start-task` skill, finish with the `finish-task` skill.
 - [ ] Test: embedding failure → FTS-only result, `retrieval_mode="fts_only"`.
 - [ ] Rendered schema text for orders matches the format in ADR-0003.
 
-### [ ] T11 · SQL validator (safety core)
+### [x] T11 · SQL validator (safety core)
 **Depends on:** T02 · **Read:** `.agents/rules/sql-safety.md`, LLM_PIPELINE §6, ADR-0004, ADR-0007
 - `sql/validator.py`: all 8 layers; returns `ValidatedSQL(sql, tables)` or raises `SQLRejected(code, message)`.
 - `tests/sql/test_validator_hostile.py` with ≥ 30 hostile cases (see EVAL.md §2 list) and ≥ 15 legitimate queries (CTEs, window functions, UNION, date_trunc, subqueries) that must pass.
@@ -124,7 +124,7 @@ Start with the `start-task` skill, finish with the `finish-task` skill.
 - [ ] Executed SQL is always the re-rendered AST, proven by a test with a trailing comment payload.
 - [ ] Cross-tenant: query on datasource A referencing `u_<B>.t` → `SCHEMA_NOT_ALLOWED`.
 
-### [ ] T12 · SQL executor
+### [x] T12 · SQL executor
 **Depends on:** T05, T11 · **Read:** `.agents/rules/sql-safety.md`, LLM_PIPELINE §8
 - `sql/executor.py` (READ ONLY txn, SET LOCAL timeout/search_path, MAX_ROWS+1 fetch, rollback), `sql/serialize.py`, error mapping (timeout → `QUERY_TIMEOUT`, other → `QUERY_FAILED` with sanitized message), `query_audit` writes.
 - `make sql-check SQL="..."` helper.
@@ -132,7 +132,7 @@ Start with the `start-task` skill, finish with the `finish-task` skill.
 - [ ] Tests: correct columns/types/rows; truncated flag; timeout mapping; Decimal/date serialization; audit row written for allowed and rejected SQL.
 - [ ] Test: executor refuses to run a plain string (only accepts `ValidatedSQL`).
 
-### [ ] T13 · Ask pipeline + chart selection
+### [x] T13 · Ask pipeline + chart selection
 **Depends on:** T10, T12 · **Read:** LLM_PIPELINE §5, §7, §9, ARCHITECTURE §2
 - `prompts/sql_generation_v1.md`, `prompts/sql_repair_v1.md`, `pipeline/ask.py`, `pipeline/chart.py`.
 - Repair rules exactly as LLM_PIPELINE §7 (one attempt; never for safety rejections or timeouts).
@@ -141,7 +141,7 @@ Start with the `start-task` skill, finish with the `finish-task` skill.
 - [ ] Chart tests cover every row of the LLM_PIPELINE §9 table, including overriding a bad hint.
 - [ ] Manual: 5 real questions via a script print SQL + rows (paste into PROGRESS.md).
 
-### [ ] T14 · Conversations, ask endpoint, follow-ups
+### [x] T14 · Conversations, ask endpoint, follow-ups
 **Depends on:** T06, T13 · **Read:** API (Conversations), LLM_PIPELINE §10, DB_SCHEMA (messages)
 - Conversation CRUD, `POST /conversations/{id}/ask`, `pipeline/context.py`, persistence of messages (result_preview ≤ 50 rows), rate limits.
 **Acceptance:**
@@ -153,7 +153,7 @@ Start with the `start-task` skill, finish with the `finish-task` skill.
 
 ## Week 3 — UI, editing, evaluation
 
-### [ ] T15 · Chat UI
+### [x] T15 · Chat UI
 **Depends on:** T07, T14 · **Read:** `.agents/rules/frontend.md`, API (Conversations, AnswerMessage)
 - `/chat` and `/chat/[id]`: conversation list, datasource picker (Olist only for now), message thread, input with example questions, loading state ("Finding tables… Writing SQL… Running…" as a static progression), error messages from `lib/errors.ts`.
 - `AnswerCard` + `ResultTable` (TanStack Table, sortable, paginated client-side).
@@ -162,14 +162,14 @@ Start with the `start-task` skill, finish with the `finish-task` skill.
 - [ ] Error answers (rejected, timeout, cannot answer) render as friendly messages.
 - [ ] Empty states for no conversations / no rows.
 
-### [ ] T16 · Charts
+### [x] T16 · Charts
 **Depends on:** T15 · **Read:** LLM_PIPELINE §9
 - `ResultChart` renders `number`, `bar`, `line`, `pie`, `scatter` from `chart_spec` with Recharts; `table` → no chart.
 **Acceptance:**
 - [ ] Storybook-free check: a dev-only page `/dev/charts` renders each chart type from fixture data.
 - [ ] Charts respect dark mode and are readable with long category labels (rotated/truncated ticks, tooltip shows full label).
 
-### [ ] T17 · Edit & re-run SQL, explain, save, download
+### [x] T17 · Edit & re-run SQL, explain, save, download
 **Depends on:** T15 · **Read:** API (Query, Saved queries), PRD E2–E3
 - Backend: `/query/run`, `/query/explain` (`prompts/explain_v1.md`), `/query/download`, saved-queries CRUD.
 - Frontend: `SqlPanel` (editable code area with syntax highlighting, Run, Explain, Reset), save dialog, `/saved` page, download CSV button.

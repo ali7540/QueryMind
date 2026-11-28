@@ -6,7 +6,11 @@ from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.auth import router as auth_router
+from app.api.conversations import router as conversations_router
+from app.api.datasources import router as datasources_router
 from app.api.health import router as health_router
+from app.api.query import router as query_router
+from app.api.saved import router as saved_router
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
@@ -48,6 +52,10 @@ def create_app() -> FastAPI:
     register_rate_limiter(application)
     application.include_router(health_router, prefix="/api")
     application.include_router(auth_router, prefix="/api")
+    application.include_router(datasources_router, prefix="/api")
+    application.include_router(conversations_router, prefix="/api")
+    application.include_router(query_router, prefix="/api")
+    application.include_router(saved_router, prefix="/api")
 
     @application.get("/")
     async def root() -> dict[str, str]:

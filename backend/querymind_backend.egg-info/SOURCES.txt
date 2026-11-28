@@ -28,6 +28,8 @@ app/llm/gemini.py
 app/llm/mock.py
 app/llm/ollama.py
 app/llm/router.py
+app/schema_catalog/__init__.py
+app/schema_catalog/builder.py
 querymind_backend.egg-info/PKG-INFO
 querymind_backend.egg-info/SOURCES.txt
 querymind_backend.egg-info/dependency_links.txt

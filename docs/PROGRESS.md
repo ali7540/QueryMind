@@ -4,9 +4,9 @@ The agent updates this file at the end of every task (see `finish-task` skill).
 Newest log entries at the top.
 
 ## Current state
-- Phase: Week 2 — The core pipeline
+- Phase: Week 3 — UI, editing, evaluation
 - In progress: —
-- Next task: **T10 · Schema retriever**
+- Next task: **T18 · Accuracy eval harness** 👤
 
 ## Environment facts (fill in as they become known)
 - Gemini models in use: generation `gemini-3.5-flash-lite`, fallback `___`, embeddings `gemini-embedding-001` (dim 768)
@@ -24,6 +24,8 @@ Newest log entries at the top.
 - (none yet)
 
 ## Dependencies added (and why)
+- `sqlglot` (T11: Postgres AST SQL validation and re-rendering)
+- `@tanstack/react-table@^8.21.2`, `recharts`, `lucide-react` (T15–T17: sortable/paginated result tables, charts, UI icons)
 - `pyyaml` (+ `types-pyyaml` dev) (T09: parsing `olist_descriptions.yaml`)
 - `google-genai`, `httpx` (moved to main deps) (T08: Gemini structured JSON + embeddings SDK and Ollama async HTTP client)
 - `argon2-cffi`, `pyjwt`, `google-auth[requests]`, `slowapi` (T06: Argon2 password hashing, JWT access tokens, Google ID-token verification, rate limiting)
@@ -37,6 +39,15 @@ Newest log entries at the top.
 |------|--------|-------|--------|----------|---------|--------|---------------|
 
 ## Log
+### 2026-11-28 — T10–T17 · Retriever, SQL safety/executor, Ask pipeline, Chat UI, Charts, Query/Saved
+- **T10:** `app/schema_catalog/retriever.py` (hybrid cosine + FTS RRF k=60, previous-turn tables, FK expansion ≤ 2 hops / cap 7, `fts_only` fallback, ADR-0003 formatter).
+- **T11:** `app/sql/validator.py` (8-layer sqlglot AST safety + comment stripping + `LIMIT` cap) + `tests/sql/test_validator_hostile.py` (42 hostile + 15 legitimate + comment + cross-tenant tests).
+- **T12:** `app/sql/{serialize,executor}.py` (`ValidatedSQL`-only `analyst_ro` `READ ONLY` execution, `QUERY_TIMEOUT`/`QUERY_FAILED`, `query_audit`), `scripts/sql_check.py`, `make sql-check`.
+- **T13–T14:** `app/pipeline/{prompts/*_v1.md,chart.py,context.py,ask.py}` + `app/api/{datasources,conversations}.py` (CRUD, `/ask`, `20/min;300/day` rate limit, `result_preview` ≤ 50 rows).
+- **T15–T17:** `app/pipeline/explain.py` + `app/api/{query,saved}.py` (`/query/{run,explain,download}`, `/saved-queries`); frontend `ChatWorkspace`, `AnswerCard`, `ResultTable`, `ResultChart` (`number`, `bar`, `line`, `pie`, `scatter`), `SqlPanel`, `/chat`, `/chat/[id]`, `/saved`, dev-only `/dev/charts`.
+- **Verified:** `make lint` (`ruff`, `mypy --strict` on 48 files, `eslint` 0 errors, `tsc --noEmit`), `make test` (`110 passed`), `make sql-check` (`8 rows`, 26 ms), plus real Gemini checks:
+  - T13 (5 questions, all `status=ok`, `attempts=1`): total orders `99441`; top 3 payment types (`credit_card 76795`, `boleto 19784`, `voucher 5775`); distinct SP customers `40302`; avg review score `4.0864`; total sellers `3095`.
+  - T14 follow-up: Turn 1 `Top 5 categories by revenue` → `SELECT t.product_category_name_english AS category, SUM(oi.price) AS revenue FROM olist.order_items AS oi JOIN olist.products AS p ... LIMIT 5` (`health_beauty 1258681.34`); Turn 2 `now only for 2018` → added `JOIN olist.orders AS o ... WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2018` (`health_beauty 772238.15`).
 ### 2026-11-28 — T09 · Schema catalog builder
 - Added `app/schema_catalog/olist_descriptions.yaml` (all 11 Olist tables + 70 columns, incl. `review_id` non-uniqueness, `geolocation` duplicates, `customer_unique_id`, and revenue definition), `app/schema_catalog/builder.py`, `scripts/build_catalog.py`, and `make catalog`.
 - Verified: `make lint` (`ruff`, `mypy --strict` on 31 files, `eslint`, `tsc --noEmit`), `make test` (`27 passed`, incl. `tests/schema_catalog/test_builder.py`), and two consecutive `make catalog` runs (`11` table entries with 768-dim Gemini embeddings + `70` column entries, zero duplicates).
