@@ -1,4 +1,4 @@
-.PHONY: up down roles migrate load-olist dev test lint
+.PHONY: up down roles migrate load-olist llm-smoke dev test lint
 
 up:
 	docker compose up -d --wait
@@ -14,6 +14,9 @@ migrate:
 
 load-olist:
 	cd backend && .venv/bin/python -m scripts.load_olist
+
+llm-smoke:
+	cd backend && .venv/bin/python -m scripts.llm_smoke
 
 dev:
 	@trap 'kill 0' EXIT; \

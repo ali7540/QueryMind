@@ -6,10 +6,10 @@ Newest log entries at the top.
 ## Current state
 - Phase: Week 2 — The core pipeline
 - In progress: —
-- Next task: **T08 · LLM providers + router** 👤
+- Next task: **T09 · Schema catalog builder** 👤
 
 ## Environment facts (fill in as they become known)
-- Gemini models in use: generation `___`, fallback `___`, embeddings `___` (dim 768)
+- Gemini models in use: generation `gemini-3.5-flash-lite`, fallback `___`, embeddings `gemini-embedding-001` (dim 768)
 - Ollama model (local): `___`
 - Olist row counts loaded: `1,559,764` total across 11 tables (customers 99,441; geolocation 1,000,163; orders 99,441; order_items 112,650; order_payments 103,886; order_reviews 99,224; products 32,951; sellers 3,095; category_translation 71; marketing_leads 8,000; closed_deals 842)
 - Deployed URLs: frontend `___`, backend `___`
@@ -24,6 +24,7 @@ Newest log entries at the top.
 - (none yet)
 
 ## Dependencies added (and why)
+- `google-genai`, `httpx` (moved to main deps) (T08: Gemini structured JSON + embeddings SDK and Ollama async HTTP client)
 - `argon2-cffi`, `pyjwt`, `google-auth[requests]`, `slowapi` (T06: Argon2 password hashing, JWT access tokens, Google ID-token verification, rate limiting)
 - `alembic`, `asyncpg`, `pgvector`, `pydantic-settings`, `sqlalchemy[asyncio]`, `structlog` (T02–T03: settings, JSON logging, async SQLAlchemy models, pgvector column, Alembic migrations)
 - `fastapi`, `uvicorn[standard]` (backend web framework + ASGI server, T01)
@@ -35,6 +36,12 @@ Newest log entries at the top.
 |------|--------|-------|--------|----------|---------|--------|---------------|
 
 ## Log
+### 2026-11-28 — T08 · LLM providers + router
+- Implemented `app/llm/base.py` (`LLMProvider`, `ProviderError`, `LLMResult`), `gemini.py` (`google-genai` structured JSON + embeddings), `ollama.py` (`httpx` `/api/chat`), `mock.py` (`MockProvider`), `router.py` (`LLMRouter` retry/fallback chain, `LLM_UNAVAILABLE` 503), and `scripts/llm_smoke.py` (`make llm-smoke`).
+- Verified: `make lint` (`ruff`, `mypy --strict` on 29 files, `eslint`, `tsc --noEmit`), `make test` (`26 passed`, incl. 5 router/mock tests in `tests/llm/test_router.py`), and `make llm-smoke` against real Gemini:
+  - `[generate_json] provider=gemini model=gemini-3.5-flash-lite ok=True note='Hello, welcome!'`
+  - `[embed] provider=gemini model=gemini-embedding-001 count=1 dim=768`
+  - (`ollama` failed as expected since no local Ollama server was running.)
 ### 2026-11-28 — T06 · Auth backend & T07 · Frontend shell + auth UI
 - Implemented `app/core/rate_limit.py` (`slowapi` 429 envelope), `app/auth/` (`passwords.py`, `jwt.py`, `refresh.py`, `google.py`, `schemas.py`, `service.py`, `deps.py`), and `app/api/auth.py` (`/api/auth/{register,login,google,refresh,logout,me}` with `10/minute` rate limits on login/register).
 - Implemented Next.js `/api/*` rewrite (`frontend/next.config.ts`), `src/lib/{env,types,errors,api,auth}.ts(x)` (in-memory token + silent refresh), `GoogleSignInButton.tsx`, `/login`, `/register`, auth-guarded `(app)` layout with sidebar + sign out, and placeholder `/chat`.

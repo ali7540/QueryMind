@@ -85,7 +85,7 @@ Start with the `start-task` skill, finish with the `finish-task` skill.
 
 ## Week 2 — The core pipeline
 
-### [ ] T08 · LLM providers + router 👤
+### [x] T08 · LLM providers + router 👤
 **Depends on:** T02 · **Read:** LLM_PIPELINE §1–3, ADR-0006
 - `llm/base.py`, `gemini.py` (google-genai, structured JSON output, embeddings), `ollama.py`, `mock.py`, `router.py`.
 - 👤 Human adds `GEMINI_API_KEY` and picks model names from AI Studio → `.env`.
