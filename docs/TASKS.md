@@ -41,7 +41,7 @@ Start with the `start-task` skill, finish with the `finish-task` skill.
 - [ ] `alembic downgrade base` then `upgrade head` works.
 - [ ] Test: insert + read a user, conversation, message; cascade delete of user removes their conversations.
 
-### [ ] T04 · Load Olist data 👤
+### [x] T04 · Load Olist data 👤
 **Depends on:** T03 · **Read:** DB_SCHEMA (schema olist)
 - 👤 Human downloads both Kaggle datasets into `data/raw/`.
 - `scripts/load_olist.py` (`make load-olist`): create schema `olist`, tables with clean names/
@@ -53,7 +53,7 @@ Start with the `start-task` skill, finish with the `finish-task` skill.
 - [ ] Re-running the script gives identical counts (idempotent).
 - [ ] Spot checks pass: `SELECT order_status, COUNT(*) FROM olist.orders GROUP BY 1` returns sensible values; no `lenght` columns remain.
 
-### [ ] T05 · Roles and read-only safety net
+### [x] T05 · Roles and read-only safety net
 **Depends on:** T04 · **Read:** DB_SCHEMA (roles), ADR-0004, `.agents/rules/sql-safety.md`
 - `scripts/create_roles.sql` + `make roles`; `db/engines.py` with `app_engine` and `analyst_engine`.
 - Update docker-compose init so local dev has both roles.

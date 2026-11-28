@@ -1,4 +1,4 @@
-.PHONY: up down migrate dev test lint
+.PHONY: up down roles migrate load-olist dev test lint
 
 up:
 	docker compose up -d --wait
@@ -6,8 +6,14 @@ up:
 down:
 	docker compose down
 
+roles:
+	docker compose exec -T db psql -U postgres -d querymind -v ON_ERROR_STOP=1 -f - < backend/scripts/create_roles.sql
+
 migrate:
 	cd backend && .venv/bin/alembic upgrade head
+
+load-olist:
+	cd backend && .venv/bin/python -m scripts.load_olist
 
 dev:
 	@trap 'kill 0' EXIT; \

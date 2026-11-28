@@ -128,21 +128,20 @@ Source: Kaggle "Brazilian E-Commerce Public Dataset by Olist" (9 CSVs) + "Market
 by Olist" (2 CSVs). Download manually into `data/raw/` (Kaggle login required).
 Column names are cleaned (Olist's misspelled `lenght` → `length`); table names shortened.
 
-| table | source file | approx rows | key |
+| table | source file | rows | key |
 |---|---|---|---|
-| customers | olist_customers_dataset.csv | 99k | customer_id |
-| geolocation | olist_geolocation_dataset.csv | 1.0M | none (duplicates exist) |
-| orders | olist_orders_dataset.csv | 99k | order_id |
-| order_items | olist_order_items_dataset.csv | 113k | (order_id, order_item_id) |
-| order_payments | olist_order_payments_dataset.csv | 104k | (order_id, payment_sequential) |
-| order_reviews | olist_order_reviews_dataset.csv | 99k | (review_id, order_id) — review_id not unique |
-| products | olist_products_dataset.csv | 33k | product_id |
-| sellers | olist_sellers_dataset.csv | 3k | seller_id |
+| customers | olist_customers_dataset.csv | 99,441 | customer_id |
+| geolocation | olist_geolocation_dataset.csv | 1,000,163 | none (duplicates exist) |
+| orders | olist_orders_dataset.csv | 99,441 | order_id |
+| order_items | olist_order_items_dataset.csv | 112,650 | (order_id, order_item_id) |
+| order_payments | olist_order_payments_dataset.csv | 103,886 | (order_id, payment_sequential) |
+| order_reviews | olist_order_reviews_dataset.csv | 99,224 | (review_id, order_id) — review_id not unique |
+| products | olist_products_dataset.csv | 32,951 | product_id |
+| sellers | olist_sellers_dataset.csv | 3,095 | seller_id |
 | category_translation | product_category_name_translation.csv | 71 | product_category_name |
-| marketing_leads | olist_marketing_qualified_leads_dataset.csv | 8k | mql_id |
+| marketing_leads | olist_marketing_qualified_leads_dataset.csv | 8,000 | mql_id |
 | closed_deals | olist_closed_deals_dataset.csv | 842 | mql_id |
-Total ≈ 1.55M rows across 11 tables. The loader prints actual counts — record them in
-README and here.
+Total: **1,559,764** rows across 11 tables.
 
 ### Columns
 - **customers**: customer_id, customer_unique_id, customer_zip_code_prefix, customer_city, customer_state

@@ -6,12 +6,12 @@ Newest log entries at the top.
 ## Current state
 - Phase: Week 1 — Foundation
 - In progress: —
-- Next task: **T04 · Load Olist data** 👤
+- Next task: **T06 · Auth backend** 👤
 
 ## Environment facts (fill in as they become known)
 - Gemini models in use: generation `___`, fallback `___`, embeddings `___` (dim 768)
 - Ollama model (local): `___`
-- Olist row counts loaded: `___`
+- Olist row counts loaded: `1,559,764` total across 11 tables (customers 99,441; geolocation 1,000,163; orders 99,441; order_items 112,650; order_payments 103,886; order_reviews 99,224; products 32,951; sellers 3,095; category_translation 71; marketing_leads 8,000; closed_deals 842)
 - Deployed URLs: frontend `___`, backend `___`
 
 ## Known issues
@@ -34,6 +34,10 @@ Newest log entries at the top.
 |------|--------|-------|--------|----------|---------|--------|---------------|
 
 ## Log
+### 2026-11-28 — T04 · Load Olist data & T05 · Roles and read-only safety net
+- Added `backend/scripts/load_olist.py` and `make load-olist`: idempotently loads all 11 Olist CSVs (`1,559,764` rows) via `COPY`, fixes `lenght` → `length`, creates all 13 indexes, upserts `app.datasources` (`olist`), and seeds `app.table_relationships` (11 edges).
+- Added `backend/scripts/create_roles.sql`, `make roles`, `docker-compose.yml` init mount, and `app/db/engines.py` (`app_engine` + `analyst_engine`).
+- Verified: two consecutive `make load-olist` runs produced identical counts; spot checks (`order_status` counts, zero `%lenght%` columns) passed; `make lint` and `make test` passed (incl. `test_roles_safety.py` proving `analyst_ro` cannot write/DDL/read `app.users`, times out `pg_sleep(10)` at 5s, and can read `olist.orders`).
 ### 2026-11-28 — T02 · Backend skeleton & T03 · App schema migrations
 - Implemented `core/config.py`, `core/logging.py` (structlog JSON), `core/errors.py` (`AppError` + `INTERNAL_ERROR` envelope), `db/session.py`, `api/health.py` (`GET /api/health`), request-ID middleware, and CORS in `app/main.py`.
 - Implemented SQLAlchemy async models (`app/db/base.py`, `app/db/models.py`) and Alembic migration `0001_initial_app_schema` for all 11 `app.*` tables (`citext`, `vector`, `pgcrypto`, GIN `search_tsv`, HNSW `embedding`), plus `make migrate`.
