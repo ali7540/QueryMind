@@ -1,10 +1,13 @@
-.PHONY: up down dev test lint
+.PHONY: up down migrate dev test lint
 
 up:
 	docker compose up -d --wait
 
 down:
 	docker compose down
+
+migrate:
+	cd backend && .venv/bin/alembic upgrade head
 
 dev:
 	@trap 'kill 0' EXIT; \

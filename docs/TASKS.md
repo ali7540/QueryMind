@@ -20,7 +20,7 @@ Start with the `start-task` skill, finish with the `finish-task` skill.
 - [ ] `make lint` passes on the empty skeleton (backend + frontend).
 - [ ] Frontend `npm run dev` shows the default page; backend placeholder runs.
 
-### [ ] T02 · Backend skeleton
+### [x] T02 · Backend skeleton
 **Depends on:** T01 · **Read:** ARCHITECTURE §3, `.agents/rules/backend.md`, API.md (envelope, health)
 - `core/config.py` (pydantic-settings), `core/logging.py` (structlog JSON), `core/errors.py`
   (AppError → error envelope handler), request-id middleware, CORS.
@@ -31,7 +31,7 @@ Start with the `start-task` skill, finish with the `finish-task` skill.
 - [ ] Unhandled exception → 500 with envelope `INTERNAL_ERROR`, no stack trace in body; logged with request_id.
 - [ ] Tests: health ok; error envelope shape; request id header echoed.
 
-### [ ] T03 · App schema migrations
+### [x] T03 · App schema migrations
 **Depends on:** T02 · **Read:** DB_SCHEMA (schema app), ADR-0002
 - SQLAlchemy async models + Alembic migration for every `app` table in DB_SCHEMA.md
   (enable `citext`, `vector`, `pgcrypto`). `catalog_entries.embedding` uses `EMBED_DIM`.
