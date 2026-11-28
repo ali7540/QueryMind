@@ -1,0 +1,23 @@
+# Environment
+.env
+.env.local
+frontend/.env.local
+
+# Data
+data/raw/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / Next.js
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+
+# OS
+.DS_Store
