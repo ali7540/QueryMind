@@ -6,7 +6,7 @@ Newest log entries at the top.
 ## Current state
 - Phase: Week 4 — CSV upload, hardening, deploy, polish
 - In progress: —
-- Next task: **T19b · Accuracy improvement loop** (or **T24 · Scale & load test**)
+- Next task: **T25 · Deployment + CI/CD** 👤
 
 ## Environment facts (fill in as they become known)
 - Gemini models in use: generation `gemini-3.5-flash-lite`, fallback `___`, embeddings `gemini-embedding-001` (dim 768)
@@ -42,6 +42,9 @@ Newest log entries at the top.
 | 2026-11-29 | `a5551649` | `gemini-3.5-flash-lite` | `v1` | — | 15/15 | — | T19 hostile safety suite (`db_checksum_unchanged=True`) |
 
 ## Log
+### 2026-11-29 — T24 · Scale & load test
+- Added `backend/scripts/scale_up.py`, `loadtest/locustfile.py`, `backend/scripts/bench_slow_queries.py`, and `reports/load_test.md`.
+- Verified: 10-VU 5-min Locust load test (`LLM_PROVIDER_CHAIN=mock`) ran 1,940 requests (`p50=33 ms`, `p95=88 ms`, 0 server errors; 910 `429`s from single-IP rate limit), `EXPLAIN ANALYZE` showed all 3 slowest eval queries execute in `< 300 ms` in Postgres (`92.2 ms`, `110.8 ms`, `289.6 ms`), and T18 real-Gemini run had `p95 = 9,012 ms` (< 10 s).
 ### 2026-11-29 — T19–T23 · Hostile suite, Eval dashboard, CSV upload, Hardening
 - **T19:** Added `app/eval/checksum.py` and hostile prompt runner in `app/eval/runner.py` (incl. `h15` cross-tenant fixture setup/teardown).
 - **T20:** Added `app/api/eval.py` (`GET /eval/runs`, `GET /eval/runs/{id}`, admin-only `POST /eval/runs`), `tests/api/test_eval.py`, and frontend `/eval` (`EvalSummary.tsx`, `EvalFailuresTable.tsx`).

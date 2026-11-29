@@ -235,7 +235,7 @@ Start with the `start-task` skill, finish with the `finish-task` skill.
 - [ ] A forced error appears in Sentry with request_id and no secrets.
 - [ ] Simulated Gemini outage (bad key in dev) → answer served by fallback provider; meta.provider shows it (K6).
 
-### [ ] T24 · Scale & load test
+### [x] T24 · Scale & load test
 **Depends on:** T14 · **Read:** PRD §6, EVAL §3
 - `scripts/scale_up.py` (optional local-only: synthesize extra orders/items/payments to 1M+ order-related rows), k6 or Locust script, run with mock LLM (10 VUs, 5 min) + a 20-question real run.
 **Acceptance:**

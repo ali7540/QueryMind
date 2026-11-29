@@ -40,6 +40,16 @@ class MockProvider:
         if isinstance(matched, Exception):
             raise matched
         if matched is None:
+            if "sql" in getattr(schema, "model_fields", {}):
+                return schema.model_validate(
+                    {
+                        "sql": "SELECT COUNT(*) AS total_orders FROM orders",
+                        "explanation": "Mock response.",
+                        "assumptions": [],
+                        "chart": {"type": "number"},
+                        "cannot_answer": False,
+                    }
+                )
             raise ProviderError(
                 f"No mock response configured for prompt: {user[:80]}", retryable=False
             )
