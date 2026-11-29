@@ -1,7 +1,9 @@
 from typing import Annotated
 
+import sentry_sdk
 from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+import sentry_sdk
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -25,6 +27,7 @@ async def current_user(
     user = (await db.execute(select(User).where(User.id == payload.user_id))).scalar_one_or_none()
     if user is None:
         raise AppError("User not found.", code="UNAUTHENTICATED", status_code=401)
+    sentry_sdk.set_user({"id": str(user.id)})
     return user
 
 

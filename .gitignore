@@ -1,7 +1,9 @@
 # Environment
 .env
 .env.local
+.env.sentry-build-plugin
 frontend/.env.local
+frontend/.env.sentry-build-plugin
 
 # Data
 data/raw/

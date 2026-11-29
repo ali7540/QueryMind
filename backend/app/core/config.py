@@ -58,6 +58,9 @@ class Settings(BaseSettings):
 
     # Observability
     sentry_dsn: str = ""
+    sentry_environment: str = "development"
+    sentry_traces_sample_rate: float = 0.1
+    git_sha: str = "dev"
     log_level: str = "INFO"
 
 

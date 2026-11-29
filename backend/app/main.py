@@ -17,14 +17,14 @@ from app.core.config import get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
 from app.core.rate_limit import register_rate_limiter
+from app.core.sentry import init_sentry
 
 
 def create_app() -> FastAPI:
     """Build and configure the FastAPI application."""
     settings = get_settings()
     configure_logging(settings.log_level)
-    if settings.sentry_dsn:
-        sentry_sdk.init(dsn=settings.sentry_dsn)
+    init_sentry()
 
     application = FastAPI(title="QueryMind API", version=settings.app_version)
 
@@ -43,6 +43,7 @@ def create_app() -> FastAPI:
     ) -> Response:
         request_id = request.headers.get("X-Request-ID") or str(uuid.uuid4())
         request.state.request_id = request_id
+        sentry_sdk.set_tag("request_id", request_id)
         structlog.contextvars.clear_contextvars()
         structlog.contextvars.bind_contextvars(request_id=request_id)
         try:
@@ -68,6 +69,12 @@ def create_app() -> FastAPI:
     @application.get("/")
     async def root() -> dict[str, str]:
         return {"status": "ok", "service": "querymind-backend"}
+
+    if settings.env == "development":
+
+        @application.get("/api/debug/sentry")
+        async def sentry_debug() -> None:
+            raise RuntimeError("Sentry test from QueryMind backend")
 
     return application
 
