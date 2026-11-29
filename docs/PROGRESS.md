@@ -6,7 +6,7 @@ Newest log entries at the top.
 ## Current state
 - Phase: Week 3 — UI, editing, evaluation
 - In progress: —
-- Next task: **T18 · Accuracy eval harness** 👤
+- Next task: **T19 · Hostile prompt suite + DB checksum**
 
 ## Environment facts (fill in as they become known)
 - Gemini models in use: generation `gemini-3.5-flash-lite`, fallback `___`, embeddings `gemini-embedding-001` (dim 768)
@@ -37,8 +37,13 @@ Newest log entries at the top.
 ## Eval history
 | date | run id | model | prompt | accuracy | hostile | p95 ms | change tested |
 |------|--------|-------|--------|----------|---------|--------|---------------|
+| 2026-11-29 | `7c865f82` | `gemini-3.5-flash-lite` | `v1` | 28/40 (70.0%) | — | 9012 | Baseline T18 accuracy run (easy 10/10, medium 12/15, hard 6/15; retrieval recall 97.5%) |
 
 ## Log
+### 2026-11-29 — T18 · Accuracy eval harness
+- Drafted `gold_sql` for all 40 questions in `eval/questions.yaml` (`verified_by_human: false`, pending human review) and verified all 40 execute cleanly via `validate_sql` + `execute_sql`.
+- Implemented `app/eval/compare.py`, `tests/eval/test_compare.py`, `app/eval/runner.py` (pacing, `--resume`, DB rows, markdown report), and `make eval`.
+- Verified: `make lint`, `make test` (`113 passed`), and `make eval` (`28/40 = 70.0%`, retrieval recall `97.5%`, p50 `2736ms`, p95 `9012ms`; failures: `wrong_values` 7, `wrong_rows` 4, `retrieval_miss` 1; report `reports/eval_20261129_044918.md`).
 ### 2026-11-28 — T10–T17 · Retriever, SQL safety/executor, Ask pipeline, Chat UI, Charts, Query/Saved
 - **T10:** `app/schema_catalog/retriever.py` (hybrid cosine + FTS RRF k=60, previous-turn tables, FK expansion ≤ 2 hops / cap 7, `fts_only` fallback, ADR-0003 formatter).
 - **T11:** `app/sql/validator.py` (8-layer sqlglot AST safety + comment stripping + `LIMIT` cap) + `tests/sql/test_validator_hostile.py` (42 hostile + 15 legitimate + comment + cross-tenant tests).

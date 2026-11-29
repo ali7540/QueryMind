@@ -1,4 +1,4 @@
-.PHONY: up down roles migrate load-olist catalog llm-smoke sql-check dev test lint
+.PHONY: up down roles migrate load-olist catalog llm-smoke sql-check eval dev test lint
 
 up:
 	docker compose up -d --wait
@@ -23,6 +23,9 @@ llm-smoke:
 
 sql-check:
 	cd backend && .venv/bin/python -m scripts.sql_check "$(SQL)"
+
+eval:
+	cd backend && .venv/bin/python -m app.eval.runner
 
 dev:
 	@trap 'kill 0' EXIT; \

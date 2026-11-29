@@ -177,7 +177,7 @@ Start with the `start-task` skill, finish with the `finish-task` skill.
 - [ ] Tests: edited SQL goes through validator (hostile edit → `SQL_REJECTED`); explain never executes (audit shows no execution); download capped at 10,000 rows; saved queries are per-user.
 - [ ] Manual: edit a query's LIMIT, re-run, see new results appended to the thread as a new answer.
 
-### [ ] T18 · Accuracy eval harness 👤
+### [x] T18 · Accuracy eval harness 👤
 **Depends on:** T13 · **Read:** EVAL §1, ADR-0008, `add-eval-question` skill
 - Fill `gold_sql` for all 40 questions in `eval/questions.yaml` (agent drafts, running each via `make sql-check`).
 - 👤 Human verifies each gold SQL and result, sets `verified_by_human: true`.
