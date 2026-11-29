@@ -591,4 +591,4 @@
     GROUP BY 1
   order_matters: false
   tables: [orders, order_items, closed_deals]
-  verified_by_human: false
+  verified_by_human: true
