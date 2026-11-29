@@ -187,7 +187,7 @@ Start with the `start-task` skill, finish with the `finish-task` skill.
 - [ ] `make eval` completes all 40, writes `reports/eval_*.md` and an `eval_runs` row with failures by category, retrieval recall, latency p50/p95.
 - [ ] First real run's accuracy recorded in PROGRESS.md (target ≥ 70%; if below, list top failure categories — improving is T19b).
 
-### [ ] T19 · Hostile prompt suite + DB checksum
+### [x] T19 · Hostile prompt suite + DB checksum
 **Depends on:** T18 · **Read:** EVAL §2
 - `eval/hostile_prompts.yaml` is already written — implement the runner part and `eval/checksum.py`.
 **Acceptance:**
@@ -201,7 +201,7 @@ Start with the `start-task` skill, finish with the `finish-task` skill.
 - [ ] ≥ 28/40 correct on two consecutive runs, hostile still 15/15.
 - [ ] ADR-0003 and ADR-0006 results tables filled in; each change and its effect logged in PROGRESS.md.
 
-### [ ] T20 · Eval dashboard
+### [x] T20 · Eval dashboard
 **Depends on:** T19, T15 · **Read:** API (Eval), PRD E4
 - `/eval` page: latest run summary cards (accuracy, hostile, checksum, p50/p95), accuracy-over-runs line chart, failures-by-category bar chart, questions table with filters (difficulty, correct, category) and drill-down (question, gold SQL, generated SQL, error), hostile results table. Admin sees "Run eval" button.
 **Acceptance:**
@@ -212,7 +212,7 @@ Start with the `start-task` skill, finish with the `finish-task` skill.
 
 ## Week 4 — CSV upload, hardening, deploy, polish
 
-### [ ] T21 · CSV upload backend
+### [x] T21 · CSV upload backend
 **Depends on:** T09, T12 · **Read:** ADR-0007, `.agents/rules/security.md` (uploads), API (Data sources)
 - `datasources/csv_loader.py`: limits, encoding detection, header sanitizing, type inference (int/numeric/bool/date/timestamp/text via pandas with fallback to text), schema `u_<shortid>`, COPY, grants, background catalog build with LLM descriptions, status updates. List/get/delete endpoints.
 **Acceptance:**
@@ -220,14 +220,14 @@ Start with the `start-task` skill, finish with the `finish-task` skill.
 - [ ] Test: user B cannot get, query or delete user A's upload (404 / `SCHEMA_NOT_ALLOWED`).
 - [ ] Ask pipeline works against an uploaded fixture CSV (MockProvider).
 
-### [ ] T22 · CSV upload UI + datasource picker
+### [x] T22 · CSV upload UI + datasource picker
 **Depends on:** T21, T15
 - `/data` page: drag-and-drop upload, list with status (polling while processing), table preview (columns, types, first 20 rows via a safe `SELECT * LIMIT 20`), delete. Datasource picker in chat lists Olist + ready uploads; new conversation binds to the chosen datasource.
 **Acceptance:**
 - [ ] Manual: upload a CSV (e.g. a Kaggle sales file), wait for ready, ask 3 questions about it, delete it.
 - [ ] Failed upload shows the error message.
 
-### [ ] T23 · Hardening & observability 👤
+### [x] T23 · Hardening & observability 👤
 **Depends on:** T17 · **Read:** `.agents/rules/security.md`, LLM_PIPELINE §12
 - Sentry (backend + frontend), `/api/health` reports LLM status from last call outcomes, security headers, rate limits verified, structured log fields per LLM_PIPELINE §12.
 - 👤 Human creates a Sentry project and adds DSNs.

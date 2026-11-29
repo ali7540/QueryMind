@@ -1,6 +1,7 @@
 import uuid
 from collections.abc import Awaitable, Callable
 
+import sentry_sdk
 import structlog
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
@@ -8,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.auth import router as auth_router
 from app.api.conversations import router as conversations_router
 from app.api.datasources import router as datasources_router
+from app.api.eval import router as eval_router
 from app.api.health import router as health_router
 from app.api.query import router as query_router
 from app.api.saved import router as saved_router
@@ -21,6 +23,8 @@ def create_app() -> FastAPI:
     """Build and configure the FastAPI application."""
     settings = get_settings()
     configure_logging(settings.log_level)
+    if settings.sentry_dsn:
+        sentry_sdk.init(dsn=settings.sentry_dsn)
 
     application = FastAPI(title="QueryMind API", version=settings.app_version)
 
@@ -46,6 +50,9 @@ def create_app() -> FastAPI:
         finally:
             structlog.contextvars.clear_contextvars()
         response.headers["X-Request-ID"] = request_id
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         return response
 
     register_error_handlers(application)
@@ -56,6 +63,7 @@ def create_app() -> FastAPI:
     application.include_router(conversations_router, prefix="/api")
     application.include_router(query_router, prefix="/api")
     application.include_router(saved_router, prefix="/api")
+    application.include_router(eval_router, prefix="/api")
 
     @application.get("/")
     async def root() -> dict[str, str]:

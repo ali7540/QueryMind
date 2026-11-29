@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import get_settings
 from app.core.logging import get_logger
 from app.db.session import get_db
+from app.llm.router import get_llm_health_status
 
 router = APIRouter(tags=["health"])
 logger = get_logger(__name__)
@@ -37,6 +38,6 @@ async def health_check(db: Annotated[AsyncSession, Depends(get_db)]) -> HealthRe
     return HealthResponse(
         status=overall,
         db=db_status,
-        llm="unknown",
+        llm=get_llm_health_status(),
         version=settings.app_version,
     )

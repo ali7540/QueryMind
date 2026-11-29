@@ -9,7 +9,7 @@ async def test_health_ok(client: AsyncClient) -> None:
     body = response.json()
     assert body["status"] == "ok"
     assert body["db"] == "ok"
-    assert body["llm"] == "unknown"
+    assert body["llm"] in {"ok", "degraded", "unknown"}
     assert isinstance(body["version"], str)
 
 

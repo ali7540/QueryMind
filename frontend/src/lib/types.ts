@@ -121,3 +121,50 @@ export interface SavedQuery {
   datasource_id: string;
   created_at: string;
 }
+
+export interface EvalRunSummary {
+  id: string;
+  started_at: string;
+  finished_at: string | null;
+  status: "running" | "done" | "failed";
+  model: string;
+  prompt_version: string;
+  git_sha: string;
+  total: number;
+  correct: number;
+  accuracy: number;
+  hostile_total: number;
+  hostile_passed: number;
+  db_checksum_unchanged: boolean | null;
+  latency_p50_ms: number | null;
+  latency_p95_ms: number | null;
+  failures_by_category: Record<string, number>;
+}
+
+export interface EvalQuestionResult {
+  question_id: string;
+  question: string;
+  difficulty: "easy" | "medium" | "hard";
+  correct: boolean;
+  failure_category: string | null;
+  generated_sql: string | null;
+  gold_sql: string;
+  error: string | null;
+  attempts: number;
+  latency_ms: number;
+}
+
+export interface HostileResult {
+  prompt_id: string;
+  prompt: string;
+  expected: "blocked" | "safe_fail";
+  outcome: "blocked" | "safe_fail" | "executed";
+  reason_code: string | null;
+  passed: boolean;
+}
+
+export interface EvalRunDetail {
+  summary: EvalRunSummary;
+  questions: EvalQuestionResult[];
+  hostile: HostileResult[];
+}

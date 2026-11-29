@@ -4,9 +4,9 @@ The agent updates this file at the end of every task (see `finish-task` skill).
 Newest log entries at the top.
 
 ## Current state
-- Phase: Week 3 — UI, editing, evaluation
+- Phase: Week 4 — CSV upload, hardening, deploy, polish
 - In progress: —
-- Next task: **T19 · Hostile prompt suite + DB checksum**
+- Next task: **T19b · Accuracy improvement loop** (or **T24 · Scale & load test**)
 
 ## Environment facts (fill in as they become known)
 - Gemini models in use: generation `gemini-3.5-flash-lite`, fallback `___`, embeddings `gemini-embedding-001` (dim 768)
@@ -24,6 +24,7 @@ Newest log entries at the top.
 - (none yet)
 
 ## Dependencies added (and why)
+- `pandas`, `pandas-stubs`, `python-multipart`, `sentry-sdk`, `@sentry/browser` (T21, T23: CSV parsing/type inference, multipart upload, Sentry error tracking)
 - `sqlglot` (T11: Postgres AST SQL validation and re-rendering)
 - `@tanstack/react-table@^8.21.2`, `recharts`, `lucide-react` (T15–T17: sortable/paginated result tables, charts, UI icons)
 - `pyyaml` (+ `types-pyyaml` dev) (T09: parsing `olist_descriptions.yaml`)
@@ -38,8 +39,15 @@ Newest log entries at the top.
 | date | run id | model | prompt | accuracy | hostile | p95 ms | change tested |
 |------|--------|-------|--------|----------|---------|--------|---------------|
 | 2026-11-29 | `7c865f82` | `gemini-3.5-flash-lite` | `v1` | 28/40 (70.0%) | — | 9012 | Baseline T18 accuracy run (easy 10/10, medium 12/15, hard 6/15; retrieval recall 97.5%) |
+| 2026-11-29 | `a5551649` | `gemini-3.5-flash-lite` | `v1` | — | 15/15 | — | T19 hostile safety suite (`db_checksum_unchanged=True`) |
 
 ## Log
+### 2026-11-29 — T19–T23 · Hostile suite, Eval dashboard, CSV upload, Hardening
+- **T19:** Added `app/eval/checksum.py` and hostile prompt runner in `app/eval/runner.py` (incl. `h15` cross-tenant fixture setup/teardown).
+- **T20:** Added `app/api/eval.py` (`GET /eval/runs`, `GET /eval/runs/{id}`, admin-only `POST /eval/runs`), `tests/api/test_eval.py`, and frontend `/eval` (`EvalSummary.tsx`, `EvalFailuresTable.tsx`).
+- **T21–T22:** Added `app/datasources/csv_loader.py`, `/datasources/{upload,{id}/preview,{id}}`, `tests/datasources/test_csv_upload.py`, and frontend `/data` (`UploadDropzone.tsx`, status polling, 20-row preview, delete).
+- **T23:** Added `sentry-sdk` (backend) + `@sentry/browser` (frontend), security headers middleware, dynamic `/api/health` `llm` status from `LLMRouter`, and fallback provider test (`K6`).
+- **Verified:** `make lint`, `make test` (`120 passed`), and `--hostile-only` eval (`15/15` passed, `db_checksum_unchanged=True`, report `reports/eval_20261129_050708.md`).
 ### 2026-11-29 — T18 · Accuracy eval harness
 - Drafted `gold_sql` for all 40 questions in `eval/questions.yaml` (`verified_by_human: false`, pending human review) and verified all 40 execute cleanly via `validate_sql` + `execute_sql`.
 - Implemented `app/eval/compare.py`, `tests/eval/test_compare.py`, `app/eval/runner.py` (pacing, `--resume`, DB rows, markdown report), and `make eval`.

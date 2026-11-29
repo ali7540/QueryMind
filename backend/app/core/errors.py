@@ -1,5 +1,6 @@
 from typing import Any
 
+import sentry_sdk
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -92,6 +93,10 @@ def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(Exception)
     async def handle_unhandled_error(request: Request, exc: Exception) -> JSONResponse:
         request_id = getattr(request.state, "request_id", None)
+        with sentry_sdk.new_scope() as scope:
+            if request_id:
+                scope.set_tag("request_id", str(request_id))
+            sentry_sdk.capture_exception(exc)
         logger.exception(
             "unhandled_exception",
             exc_type=type(exc).__name__,

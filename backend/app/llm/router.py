@@ -15,6 +15,13 @@ from app.llm.ollama import OllamaProvider
 T = TypeVar("T", bound=BaseModel)
 logger = get_logger(__name__)
 
+_last_llm_status: Literal["ok", "degraded", "unknown"] = "unknown"
+
+
+def get_llm_health_status() -> Literal["ok", "degraded", "unknown"]:
+    """Return the LLM health status based on recent router outcomes."""
+    return _last_llm_status
+
 
 def build_providers(settings: Settings) -> tuple[list[LLMProvider], LLMProvider | None]:
     """Build ordered generation providers and the single embedding provider from Settings."""
@@ -102,13 +109,15 @@ class LLMRouter:
         )
 
     async def generate_json(self, system: str, user: str, schema: type[T]) -> LLMResult[T]:
-        for provider in self.providers:
+        global _last_llm_status
+        for idx, provider in enumerate(self.providers):
             for attempt in range(2):
                 try:
                     data = await asyncio.wait_for(
                         provider.generate_json(system, user, schema),
                         timeout=self.timeout_s,
                     )
+                    _last_llm_status = "ok" if idx == 0 else "degraded"
                     return LLMResult(data=data, provider=provider.name, model=provider.model)
                 except TimeoutError:
                     logger.warning(
@@ -144,6 +153,7 @@ class LLMRouter:
                         continue
                     break
 
+        _last_llm_status = "degraded"
         raise AppError(
             "All LLM providers are temporarily unavailable.",
             code="LLM_UNAVAILABLE",
