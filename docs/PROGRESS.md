@@ -47,7 +47,7 @@ Newest log entries at the top.
 - **T20:** Added `app/api/eval.py` (`GET /eval/runs`, `GET /eval/runs/{id}`, admin-only `POST /eval/runs`), `tests/api/test_eval.py`, and frontend `/eval` (`EvalSummary.tsx`, `EvalFailuresTable.tsx`).
 - **T21–T22:** Added `app/datasources/csv_loader.py`, `/datasources/{upload,{id}/preview,{id}}`, `tests/datasources/test_csv_upload.py`, and frontend `/data` (`UploadDropzone.tsx`, status polling, 20-row preview, delete).
 - **T23:** Added `sentry-sdk` (backend) + `@sentry/browser` (frontend), security headers middleware, dynamic `/api/health` `llm` status from `LLMRouter`, and fallback provider test (`K6`).
-- **Verified:** `make lint`, `make test` (`120 passed`), and `--hostile-only` eval (`15/15` passed, `db_checksum_unchanged=True`, report `reports/eval_20261129_050708.md`).
+- **Verified:** `make lint`, `make test` (`121 passed`), `--hostile-only` eval (`15/15` passed, `db_checksum_unchanged=True`, report `reports/eval_20261129_050708.md`), and live Sentry capture verified for both `querymind-backend` (`/api/debug/sentry` with `request_id` tag + scrubbed headers) and `querymind-frontend` (`/sentry-example-page`).
 ### 2026-11-29 — T18 · Accuracy eval harness
 - Drafted `gold_sql` for all 40 questions in `eval/questions.yaml` (`verified_by_human: false`, pending human review) and verified all 40 execute cleanly via `validate_sql` + `execute_sql`.
 - Implemented `app/eval/compare.py`, `tests/eval/test_compare.py`, `app/eval/runner.py` (pacing, `--resume`, DB rows, markdown report), and `make eval`.
