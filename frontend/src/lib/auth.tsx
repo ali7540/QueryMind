@@ -12,7 +12,6 @@ import {
 } from "react";
 
 import { apiFetch, configureApiAuth } from "@/lib/api";
-import { initFrontendSentry } from "@/lib/sentry";
 import type { TokenResponse, User } from "@/lib/types";
 
 interface AuthContextValue {
@@ -64,7 +63,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [applySession]);
 
   useEffect(() => {
-    initFrontendSentry();
     configureApiAuth(() => tokenRef.current, refresh);
   }, [refresh]);
 
